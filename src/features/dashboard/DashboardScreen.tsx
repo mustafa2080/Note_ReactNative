@@ -1,13 +1,20 @@
 import React, { useMemo } from 'react';
 import {
+<<<<<<< HEAD
   View, Text, ScrollView, StyleSheet, Dimensions, TouchableOpacity,
+=======
+  View, Text, ScrollView, StyleSheet, Dimensions,
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { useNotesStore } from '../../store/notesStore';
 import { useTheme } from '../../hooks/useTheme';
+<<<<<<< HEAD
 import { useStreak } from '../../hooks/useStreak';
+=======
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
 import { SPACING, FONT_SIZE, FONT_WEIGHT, RADIUS, SHADOW, COLORS } from '../../theme';
 
 const { width } = Dimensions.get('window');
@@ -72,6 +79,7 @@ function ContentTypeRow({ icon, label, count, color, colors }: {
   );
 }
 
+<<<<<<< HEAD
 // ─── Streak Widget ────────────────────────────────────────────────────────────
 const MOOD_LABELS: Record<string, { icon: string; color: string }> = {
   happy:   { icon: '😊', color: '#22C55E' },
@@ -135,6 +143,8 @@ const StreakWidget = () => {
   );
 };
 
+=======
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
 export const DashboardScreen = () => {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
@@ -198,9 +208,12 @@ export const DashboardScreen = () => {
           <StatCard icon="calendar" iconColor="#EF4444" label="This Month" value={stats.thisMonth} delay={240} />
         </View>
 
+<<<<<<< HEAD
         {/* Streak & Mood Widget */}
         <StreakWidget />
 
+=======
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
         {/* Activity Chart */}
         <Animated.View entering={FadeInDown.delay(300).springify()} style={[styles.card, { backgroundColor: colors.card }, SHADOW.md]}>
           <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>Activity (Last 7 Days)</Text>

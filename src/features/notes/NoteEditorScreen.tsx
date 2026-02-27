@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { AudioModule, RecordingPresets, useAudioPlayer, useAudioRecorder } from 'expo-audio';
@@ -93,19 +94,48 @@ const NOTE_TEMPLATES: NoteTemplate[] = [
     content: '',
   },
 ];
+=======
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  View, ScrollView, TextInput, StyleSheet, TouchableOpacity,
+  Text, Image, Alert, KeyboardAvoidingView, Platform,
+  ActivityIndicator,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
+import { useAudioRecorder, AudioModule, RecordingPresets } from 'expo-audio';
+import { useNotesStore } from '../../store/notesStore';
+import { useTheme } from '../../hooks/useTheme';
+import { Badge } from '../../components/ui/Badge';
+import { Modal } from '../../components/ui/Modal';
+import { Button } from '../../components/ui/Button';
+import { ChecklistItem, Note } from '../../types';
+import { RADIUS, SPACING, FONT_SIZE, FONT_WEIGHT, SHADOW, COLORS } from '../../theme';
+import { generateId, formatDateTime } from '../../utils';
+import { generateSummary } from '../../services/ai/summaryService';
+import { scheduleNoteReminder } from '../../services/notifications';
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
 
 export const NoteEditorScreen = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
+<<<<<<< HEAD
   const { width } = useWindowDimensions();
+=======
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
 
   const { notes, createNote, updateNote, deleteNote, settings } = useNotesStore();
   const existingNote = id && id !== 'new' ? notes.find(n => n.id === id) : null;
 
+<<<<<<< HEAD
   const isNew = !existingNote;
 
+=======
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
   const [title, setTitle] = useState(existingNote?.title ?? '');
   const [content, setContent] = useState(existingNote?.content ?? '');
   const [tags, setTags] = useState<string[]>(existingNote?.tags ?? []);
@@ -122,6 +152,7 @@ export const NoteEditorScreen = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [noteId, setNoteId] = useState<string | null>(existingNote?.id ?? null);
 
+<<<<<<< HEAD
   // ── Feature 1: Note Color ──────────────────────────────────────────────────
   const [noteColor, setNoteColor] = useState<string>(existingNote?.noteColor ?? 'none');
   const [showColorPicker, setShowColorPicker] = useState(false);
@@ -171,6 +202,10 @@ export const NoteEditorScreen = () => {
       if (playbackTimerRef.current) clearInterval(playbackTimerRef.current);
     };
   }, []);
+=======
+  const audioRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+  const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
 
   const autoSave = useCallback((updates: Partial<Note>) => {
     if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
@@ -181,6 +216,15 @@ export const NoteEditorScreen = () => {
     }, 800);
   }, [noteId, updateNote]);
 
+<<<<<<< HEAD
+=======
+  useEffect(() => {
+    return () => {
+      if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+    };
+  }, []);
+
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
   const handleSave = async () => {
     if (!title.trim() && !content.trim() && checklistItems.length === 0) {
       router.back();
@@ -188,11 +232,15 @@ export const NoteEditorScreen = () => {
     }
     setIsSaving(true);
     try {
+<<<<<<< HEAD
       const data = {
         title, content, tags, imageUri, audioUri, isPinned,
         checklistItems, summary, noteColor, mood,
         reminderDate: reminderDate?.toISOString(),
       };
+=======
+      const data = { title, content, tags, imageUri, audioUri, isPinned, checklistItems, summary };
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
       if (noteId) {
         await updateNote(noteId, data);
       } else {
@@ -217,6 +265,7 @@ export const NoteEditorScreen = () => {
     ]);
   };
 
+<<<<<<< HEAD
   // ── NEW Feature: Share Note ────────────────────────────────────────────────
   const handleShare = async () => {
     const shareText = [
@@ -287,6 +336,8 @@ export const NoteEditorScreen = () => {
     autoSave({ reminderDate: undefined });
   };
 
+=======
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
   const pickImage = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
@@ -300,7 +351,10 @@ export const NoteEditorScreen = () => {
     }
   };
 
+<<<<<<< HEAD
   // ── Recording ──────────────────────────────────────────────────────────────
+=======
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
   const startRecording = async () => {
     try {
       const permission = await AudioModule.requestRecordingPermissionsAsync();
@@ -308,6 +362,7 @@ export const NoteEditorScreen = () => {
         Alert.alert('Permission required', 'Microphone access is needed to record audio.');
         return;
       }
+<<<<<<< HEAD
       if (isPlaying) {
         audioPlayer.pause();
         if (playbackTimerRef.current) clearInterval(playbackTimerRef.current);
@@ -318,6 +373,12 @@ export const NoteEditorScreen = () => {
       audioRecorder.record();
       setIsRecording(true);
     } catch {
+=======
+      await audioRecorder.prepareToRecordAsync();
+      audioRecorder.record();
+      setIsRecording(true);
+    } catch (e) {
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
       Alert.alert('Error', 'Could not start recording.');
     }
   };
@@ -331,11 +392,16 @@ export const NoteEditorScreen = () => {
         setAudioUri(uri);
         autoSave({ audioUri: uri });
       }
+<<<<<<< HEAD
     } catch {
+=======
+    } catch (e) {
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
       setIsRecording(false);
     }
   };
 
+<<<<<<< HEAD
   // ── Playback ───────────────────────────────────────────────────────────────
   const handlePlayPause = () => {
     if (!audioUri) return;
@@ -375,6 +441,8 @@ export const NoteEditorScreen = () => {
   };
 
   // ── Summary ────────────────────────────────────────────────────────────────
+=======
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
   const handleGenerateSummary = async () => {
     if (!content.trim()) return;
     setIsSummaryLoading(true);
@@ -388,7 +456,10 @@ export const NoteEditorScreen = () => {
     }
   };
 
+<<<<<<< HEAD
   // ── Checklist ──────────────────────────────────────────────────────────────
+=======
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
   const addChecklistItem = () => {
     const item: ChecklistItem = { id: generateId(), text: '', checked: false };
     const updated = [...checklistItems, item];
@@ -414,7 +485,10 @@ export const NoteEditorScreen = () => {
     autoSave({ checklistItems: updated });
   };
 
+<<<<<<< HEAD
   // ── Tags ───────────────────────────────────────────────────────────────────
+=======
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
   const addTag = () => {
     const tag = newTag.trim().toLowerCase();
     if (tag && !tags.includes(tag)) {
@@ -432,6 +506,7 @@ export const NoteEditorScreen = () => {
     autoSave({ tags: updated });
   };
 
+<<<<<<< HEAD
   // ── Apply Template ─────────────────────────────────────────────────────────
   const applyTemplate = (template: NoteTemplate) => {
     setTitle(template.title);
@@ -448,11 +523,21 @@ export const NoteEditorScreen = () => {
     >
       {/* Header */}
       <View style={[styles.header, { paddingTop: insets.top + SPACING.xs, backgroundColor: resolvedBg, borderBottomColor: colors.border }]}>
+=======
+  return (
+    <KeyboardAvoidingView
+      style={[styles.container, { backgroundColor: colors.background }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      {/* Header */}
+      <View style={[styles.header, { paddingTop: insets.top + SPACING.xs, backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
         <TouchableOpacity onPress={handleSave} disabled={isSaving} style={styles.backBtn}>
           <Ionicons name="chevron-back" size={24} color={colors.primary} />
           {isSaving && <ActivityIndicator size="small" color={colors.primary} />}
         </TouchableOpacity>
         <View style={styles.spacer} />
+<<<<<<< HEAD
 
         {currentMoodObj && (
           <TouchableOpacity onPress={() => setShowMoodPicker(true)} style={styles.moodBadge}>
@@ -477,6 +562,11 @@ export const NoteEditorScreen = () => {
         <TouchableOpacity onPress={handleShare}>
           <Ionicons name="share-outline" size={22} color={colors.textSecondary} />
         </TouchableOpacity>
+=======
+        <TouchableOpacity onPress={() => { setIsPinned(!isPinned); autoSave({ isPinned: !isPinned }); }}>
+          <Ionicons name={isPinned ? 'pin' : 'pin-outline'} size={22} color={isPinned ? colors.primary : colors.textSecondary} />
+        </TouchableOpacity>
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
         <TouchableOpacity onPress={handleGenerateSummary} disabled={isSummaryLoading}>
           {isSummaryLoading
             ? <ActivityIndicator size="small" color={colors.primary} />
@@ -512,6 +602,7 @@ export const NoteEditorScreen = () => {
           </Text>
         )}
 
+<<<<<<< HEAD
         {/* Reminder Banner */}
         {reminderDate && (
           <TouchableOpacity
@@ -528,6 +619,8 @@ export const NoteEditorScreen = () => {
           </TouchableOpacity>
         )}
 
+=======
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
         {/* Summary */}
         {showSummary && summary && (
           <View style={[styles.summaryBox, { backgroundColor: colors.primary + '15', borderColor: colors.primary + '40' }]}>
@@ -563,6 +656,7 @@ export const NoteEditorScreen = () => {
           textAlignVertical="top"
         />
 
+<<<<<<< HEAD
         {/* Word Count */}
         {(wordCount > 0 || charCount > 0) && (
           <View style={styles.wordCountRow}>
@@ -572,6 +666,8 @@ export const NoteEditorScreen = () => {
           </View>
         )}
 
+=======
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
         {/* Checklist */}
         {checklistItems.length > 0 && (
           <View style={styles.checklist}>
@@ -599,6 +695,7 @@ export const NoteEditorScreen = () => {
           </View>
         )}
 
+<<<<<<< HEAD
         {/* Audio Player */}
         {audioUri && (
           <View style={[styles.audioNote, { backgroundColor: colors.primary + '15', borderColor: colors.primary + '30', borderWidth: 1 }]}>
@@ -615,6 +712,15 @@ export const NoteEditorScreen = () => {
             </View>
             <TouchableOpacity onPress={handleRemoveAudio} style={styles.removeAudioBtn}>
               <Ionicons name="close-circle" size={22} color={colors.textTertiary} />
+=======
+        {/* Audio */}
+        {audioUri && (
+          <View style={[styles.audioNote, { backgroundColor: colors.primary + '15' }]}>
+            <Ionicons name="mic" size={20} color={colors.primary} />
+            <Text style={[styles.audioLabel, { color: colors.primary }]}>Voice note recorded</Text>
+            <TouchableOpacity onPress={() => { setAudioUri(undefined); autoSave({ audioUri: undefined }); }}>
+              <Ionicons name="close" size={18} color={colors.primary} />
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
             </TouchableOpacity>
           </View>
         )}
@@ -632,7 +738,11 @@ export const NoteEditorScreen = () => {
       </ScrollView>
 
       {/* Bottom toolbar */}
+<<<<<<< HEAD
       <View style={[styles.toolbar, { backgroundColor: resolvedBg, borderTopColor: colors.border, paddingBottom: insets.bottom + SPACING.xs }]}>
+=======
+      <View style={[styles.toolbar, { backgroundColor: colors.surface, borderTopColor: colors.border, paddingBottom: insets.bottom + SPACING.xs }]}>
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
         <TouchableOpacity style={styles.toolBtn} onPress={pickImage}>
           <Ionicons name="image-outline" size={22} color={colors.textSecondary} />
         </TouchableOpacity>
@@ -649,6 +759,7 @@ export const NoteEditorScreen = () => {
         <TouchableOpacity style={styles.toolBtn} onPress={() => setShowTagModal(true)}>
           <Ionicons name="pricetag-outline" size={22} color={colors.textSecondary} />
         </TouchableOpacity>
+<<<<<<< HEAD
         {/* Reminder button */}
         <TouchableOpacity style={styles.toolBtn} onPress={() => setShowReminderPicker(true)}>
           <Ionicons
@@ -664,6 +775,8 @@ export const NoteEditorScreen = () => {
         <TouchableOpacity style={styles.toolBtn} onPress={() => setShowMoodPicker(true)}>
           <Text style={styles.moodToolEmoji}>{currentMoodObj ? currentMoodObj.icon : '🙂'}</Text>
         </TouchableOpacity>
+=======
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
         <View style={styles.spacer} />
         <TouchableOpacity style={[styles.saveBtn, { backgroundColor: colors.primary }]} onPress={handleSave} disabled={isSaving}>
           <Text style={styles.saveBtnText}>Save</Text>
@@ -683,6 +796,7 @@ export const NoteEditorScreen = () => {
         />
         <Button label="Add Tag" onPress={addTag} fullWidth />
       </Modal>
+<<<<<<< HEAD
 
       {/* Color Picker Modal */}
       <Modal visible={showColorPicker} onClose={() => setShowColorPicker(false)} title="Note Color">
@@ -774,6 +888,8 @@ export const NoteEditorScreen = () => {
           )}
         </Modal>
       )}
+=======
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
     </KeyboardAvoidingView>
   );
 };
@@ -781,6 +897,7 @@ export const NoteEditorScreen = () => {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: {
+<<<<<<< HEAD
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: SPACING.base, paddingBottom: SPACING.sm,
     borderBottomWidth: StyleSheet.hairlineWidth, gap: SPACING.md,
@@ -791,16 +908,30 @@ const styles = StyleSheet.create({
   moodEmoji: { fontSize: 20 },
   colorDot: { width: 28, height: 28, borderRadius: RADIUS.full, justifyContent: 'center', alignItems: 'center', borderWidth: 1.5, borderColor: 'rgba(0,0,0,0.1)' },
   reminderBadge: { width: 28, height: 28, borderRadius: RADIUS.full, justifyContent: 'center', alignItems: 'center' },
+=======
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: SPACING.base,
+    paddingBottom: SPACING.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    gap: SPACING.md,
+  },
+  backBtn: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs },
+  spacer: { flex: 1 },
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
   scroll: { flex: 1 },
   content: { padding: SPACING.base, gap: SPACING.sm },
   titleInput: { fontSize: FONT_SIZE.xxl, fontWeight: FONT_WEIGHT.bold, lineHeight: 36 },
   dateText: { fontSize: FONT_SIZE.xs },
+<<<<<<< HEAD
   reminderBanner: {
     flexDirection: 'row', alignItems: 'center', gap: SPACING.xs,
     borderRadius: RADIUS.md, borderWidth: 1, paddingHorizontal: SPACING.md, paddingVertical: SPACING.xs,
   },
   reminderText: { flex: 1, fontSize: FONT_SIZE.sm, fontWeight: FONT_WEIGHT.medium },
   reminderClearBtn: { padding: 2 },
+=======
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
   summaryBox: { borderRadius: RADIUS.lg, borderWidth: 1, padding: SPACING.md, gap: SPACING.xs },
   summaryHeader: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs },
   summaryLabel: { fontSize: FONT_SIZE.sm, fontWeight: FONT_WEIGHT.semibold, flex: 1 },
@@ -808,14 +939,23 @@ const styles = StyleSheet.create({
   summaryText: { fontSize: FONT_SIZE.sm, lineHeight: 20 },
   imageContainer: { borderRadius: RADIUS.lg, overflow: 'hidden', position: 'relative' },
   noteImage: { width: '100%', height: 200 },
+<<<<<<< HEAD
   removeImage: { position: 'absolute', top: SPACING.xs, right: SPACING.xs, backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: RADIUS.full },
   contentInput: { fontSize: FONT_SIZE.base, lineHeight: 26, minHeight: 200 },
   wordCountRow: { alignItems: 'flex-end' },
   wordCountText: { fontSize: FONT_SIZE.xs },
+=======
+  removeImage: {
+    position: 'absolute', top: SPACING.xs, right: SPACING.xs,
+    backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: RADIUS.full,
+  },
+  contentInput: { fontSize: FONT_SIZE.base, lineHeight: 26, minHeight: 200 },
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
   checklist: { gap: SPACING.xs },
   checklistItem: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
   checklistInput: { flex: 1, fontSize: FONT_SIZE.base, paddingVertical: SPACING.xs },
   checkedText: { textDecorationLine: 'line-through', opacity: 0.5 },
+<<<<<<< HEAD
   audioNote: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm, borderRadius: RADIUS.lg, padding: SPACING.md },
   playBtn: { width: 38, height: 38, borderRadius: RADIUS.full, justifyContent: 'center', alignItems: 'center' },
   audioInfo: { flex: 1, gap: 6 },
@@ -851,4 +991,25 @@ const styles = StyleSheet.create({
   templateName: { fontSize: FONT_SIZE.xs, fontWeight: FONT_WEIGHT.medium, textAlign: 'center' },
   // Reminder
   reminderActions: { marginTop: SPACING.md },
+=======
+  audioNote: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm, borderRadius: RADIUS.md, padding: SPACING.md },
+  audioLabel: { flex: 1, fontSize: FONT_SIZE.sm, fontWeight: FONT_WEIGHT.medium },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.xs },
+  toolbar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: SPACING.base,
+    paddingTop: SPACING.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    gap: SPACING.xs,
+  },
+  toolBtn: { padding: SPACING.sm },
+  saveBtn: { paddingHorizontal: SPACING.base, paddingVertical: SPACING.sm, borderRadius: RADIUS.md },
+  saveBtnText: { color: '#fff', fontWeight: FONT_WEIGHT.semibold, fontSize: FONT_SIZE.sm },
+  tagInput: {
+    borderRadius: RADIUS.md, borderWidth: 1,
+    paddingHorizontal: SPACING.md, paddingVertical: SPACING.sm,
+    fontSize: FONT_SIZE.base,
+  },
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
 });

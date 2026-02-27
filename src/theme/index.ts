@@ -37,6 +37,7 @@ export const COLORS = {
     '#5B67F1', '#FFB547', '#22C55E', '#EF4444',
     '#8B5CF6', '#06B6D4', '#F97316', '#EC4899',
   ],
+<<<<<<< HEAD
 
   // Note background color palette
   noteColors: [
@@ -58,6 +59,8 @@ export const COLORS = {
     anxious: '#8B5CF6',
     sad: '#3B82F6',
   },
+=======
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
 } as const;
 
 export const SPACING = {

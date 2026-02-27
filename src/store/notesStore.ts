@@ -17,6 +17,10 @@ interface NotesState {
   settings: AppSettings;
   isInitialized: boolean;
 
+<<<<<<< HEAD
+=======
+  // Actions
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
   initialize: () => Promise<void>;
   loadNotes: () => Promise<void>;
   createNote: (data: Partial<Note>) => Promise<Note>;
@@ -25,8 +29,11 @@ interface NotesState {
   deleteNotes: (ids: string[]) => Promise<void>;
   togglePin: (id: string) => Promise<void>;
   toggleArchive: (id: string) => Promise<void>;
+<<<<<<< HEAD
   toggleFavorite: (id: string) => Promise<void>;
   toggleLock: (id: string) => Promise<void>;
+=======
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
   searchNotes: (query: string) => Promise<void>;
   setViewMode: (mode: ViewMode) => void;
   setSortOption: (sort: SortOption) => void;
@@ -103,8 +110,11 @@ export const useNotesStore = create<NotesState>((set, get) => ({
       tags: [],
       isPinned: false,
       isArchived: false,
+<<<<<<< HEAD
       isFavorite: false,
       isLocked: false,
+=======
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
       orderIndex: maxOrder + 1,
       checklistItems: [],
       createdAt: now,
@@ -158,6 +168,7 @@ export const useNotesStore = create<NotesState>((set, get) => ({
     await get().updateNote(id, { isArchived: !note.isArchived });
   },
 
+<<<<<<< HEAD
   toggleFavorite: async (id: string) => {
     const note = get().notes.find(n => n.id === id);
     if (!note) return;
@@ -170,6 +181,8 @@ export const useNotesStore = create<NotesState>((set, get) => ({
     await get().updateNote(id, { isLocked: !note.isLocked });
   },
 
+=======
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
   searchNotes: async (query: string) => {
     set({ searchQuery: query });
     if (!query.trim()) {

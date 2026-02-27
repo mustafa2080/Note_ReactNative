@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import React from 'react';
@@ -25,13 +26,31 @@ function ProfileTabIcon({ color, focused }: { color: string; focused: boolean })
   return <Ionicons name={focused ? 'person' : 'person-outline'} size={24} color={color} />;
 }
 
+=======
+import React from 'react';
+import { Tabs } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { StyleSheet, Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '../../src/hooks/useTheme';
+import { FONT_SIZE, FONT_WEIGHT } from '../../src/theme';
+
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
 export default function TabLayout() {
   const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
 
+<<<<<<< HEAD
   const bottomPadding = Platform.OS === 'ios'
     ? insets.bottom
     : Math.max(insets.bottom, 8);
+=======
+  // على Android، insets.bottom بيكون 0 لو gesture nav مش موجود
+  // و ~24-48 لو موجود — بنضيف padding كافي في الحالتين
+  const bottomPadding = Platform.OS === 'ios'
+    ? insets.bottom          // iOS بياخد الـ safe area تلقائي
+    : Math.max(insets.bottom, 8);  // Android: على الأقل 8px فوق الـ nav bar
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
 
   const tabBarHeight = Platform.OS === 'ios'
     ? 50 + insets.bottom
@@ -100,6 +119,7 @@ export default function TabLayout() {
           ),
         }}
       />
+<<<<<<< HEAD
       <Tabs.Screen
         name="profile"
         options={{
@@ -111,6 +131,8 @@ export default function TabLayout() {
       />
       {/* Hidden: not shown in tab bar */}
       <Tabs.Screen name="explore" options={{ href: null }} />
+=======
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
     </Tabs>
   );
 }

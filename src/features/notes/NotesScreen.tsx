@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useMemo, useState } from 'react';
@@ -22,6 +23,28 @@ import { Note } from '../../types';
 import { debounce } from '../../utils';
 
 type FilterTab = 'all' | 'pinned' | 'archived' | 'favorites';
+=======
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import {
+  View, FlatList, StyleSheet, TextInput, TouchableOpacity,
+  Text, RefreshControl,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import Animated, { FadeInDown, Layout } from 'react-native-reanimated';
+import { useNotesStore } from '../../store/notesStore';
+import { useTheme } from '../../hooks/useTheme';
+import { NoteCard } from '../../components/cards/NoteCard';
+import { FAB } from '../../components/ui/FAB';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { SkeletonLoader } from '../../components/ui/SkeletonLoader';
+import { Note } from '../../types';
+import { RADIUS, SPACING, FONT_SIZE, FONT_WEIGHT } from '../../theme';
+import { debounce } from '../../utils';
+
+type FilterTab = 'all' | 'pinned' | 'archived';
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
 
 export const NotesScreen = () => {
   const router = useRouter();
@@ -36,7 +59,10 @@ export const NotesScreen = () => {
 
   const [searchText, setSearchText] = useState('');
   const [filterTab, setFilterTab] = useState<FilterTab>('all');
+<<<<<<< HEAD
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
+=======
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
   const [refreshing, setRefreshing] = useState(false);
 
   const debouncedSearch = useCallback(debounce(searchNotes, 300), []);
@@ -56,6 +82,7 @@ export const NotesScreen = () => {
     let result = notes;
     if (filterTab === 'pinned') result = result.filter(n => n.isPinned && !n.isArchived);
     else if (filterTab === 'archived') result = result.filter(n => n.isArchived);
+<<<<<<< HEAD
     else if (filterTab === 'favorites') result = result.filter(n => n.isFavorite && !n.isArchived);
     else result = result.filter(n => !n.isArchived);
     if (selectedTag) result = result.filter(n => n.tags.includes(selectedTag));
@@ -68,6 +95,11 @@ export const NotesScreen = () => {
     notes.filter(n => !n.isArchived).forEach(n => n.tags.forEach(t => tagSet.add(t)));
     return Array.from(tagSet).sort();
   }, [notes]);
+=======
+    else result = result.filter(n => !n.isArchived);
+    return result;
+  }, [notes, filterTab]);
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
 
   const isSelecting = selectedNoteIds.length > 0;
 
@@ -143,6 +175,7 @@ export const NotesScreen = () => {
             </View>
 
             <View style={styles.tabs}>
+<<<<<<< HEAD
               {([
                 { key: 'all', label: 'All' },
                 { key: 'pinned', label: '📌 Pinned' },
@@ -156,10 +189,21 @@ export const NotesScreen = () => {
                 >
                   <Text style={[styles.tabText, { color: filterTab === key ? '#fff' : colors.textSecondary }]}>
                     {label}
+=======
+              {(['all', 'pinned', 'archived'] as FilterTab[]).map(tab => (
+                <TouchableOpacity
+                  key={tab}
+                  onPress={() => setFilterTab(tab)}
+                  style={[styles.tab, filterTab === tab && { backgroundColor: colors.primary }]}
+                >
+                  <Text style={[styles.tabText, { color: filterTab === tab ? '#fff' : colors.textSecondary }]}>
+                    {tab.charAt(0).toUpperCase() + tab.slice(1)}
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
                   </Text>
                 </TouchableOpacity>
               ))}
             </View>
+<<<<<<< HEAD
 
             {availableTags.length > 0 && (
               <ScrollView
@@ -192,6 +236,8 @@ export const NotesScreen = () => {
                 })}
               </ScrollView>
             )}
+=======
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
           </>
         )}
       </View>
@@ -200,6 +246,7 @@ export const NotesScreen = () => {
         <SkeletonLoader />
       ) : filteredNotes.length === 0 ? (
         <EmptyState
+<<<<<<< HEAD
           icon={filterTab === 'archived' ? 'archive-outline' : filterTab === 'favorites' ? 'heart-outline' : 'document-text-outline'}
           title={
             searchText ? 'No notes found' :
@@ -209,6 +256,11 @@ export const NotesScreen = () => {
                     'No notes yet'
           }
           description={searchText ? 'Try different keywords' : filterTab === 'all' ? 'Tap + to create your first note' : filterTab === 'favorites' ? 'Swipe right on a note to add to favorites' : undefined}
+=======
+          icon={filterTab === 'archived' ? 'archive-outline' : 'document-text-outline'}
+          title={searchText ? 'No notes found' : filterTab === 'archived' ? 'No archived notes' : filterTab === 'pinned' ? 'No pinned notes' : 'No notes yet'}
+          description={searchText ? 'Try different keywords' : filterTab === 'all' ? 'Tap + to create your first note' : undefined}
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
         />
       ) : (
         <FlatList
@@ -248,10 +300,13 @@ const styles = StyleSheet.create({
   tabs: { flexDirection: 'row', gap: SPACING.xs },
   tab: { paddingHorizontal: SPACING.md, paddingVertical: SPACING.xs, borderRadius: RADIUS.full },
   tabText: { fontSize: FONT_SIZE.sm, fontWeight: FONT_WEIGHT.medium },
+<<<<<<< HEAD
   tagChipsScroll: { marginTop: -SPACING.xs },
   tagChipsContent: { paddingHorizontal: 2, gap: SPACING.xs, flexDirection: 'row', alignItems: 'center' },
   tagChip: { paddingHorizontal: SPACING.md, paddingVertical: SPACING.xs - 2, borderRadius: RADIUS.full },
   tagChipText: { fontSize: FONT_SIZE.sm, fontWeight: FONT_WEIGHT.medium },
+=======
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
   selectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: SPACING.xs },
   selectionCount: { fontSize: FONT_SIZE.base, fontWeight: FONT_WEIGHT.semibold },
   list: { padding: SPACING.xs },

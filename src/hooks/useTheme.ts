@@ -1,9 +1,13 @@
+<<<<<<< HEAD
 import { useColorScheme } from 'react-native';
+=======
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
 import { useNotesStore } from '../store/notesStore';
 import { COLORS } from '../theme';
 
 export const useTheme = () => {
   const settings = useNotesStore(state => state.settings);
+<<<<<<< HEAD
   const systemScheme = useColorScheme();
 
   const isDark =
@@ -13,6 +17,10 @@ export const useTheme = () => {
       ? false
       : systemScheme === 'dark';
 
+=======
+
+  const isDark = settings.theme === 'dark';
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
   const accentColor = settings.accentColor || COLORS.primary;
 
   const colors = {

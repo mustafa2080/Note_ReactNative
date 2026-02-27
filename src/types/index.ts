@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 export interface NoteAttachment {
   id: string;
   name: string;       // اسم الملف الأصلي مثلاً "report.pdf"
@@ -7,6 +8,8 @@ export interface NoteAttachment {
   addedAt: string;    // ISO date
 }
 
+=======
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
 export interface Note {
   id: string;
   title: string;
@@ -14,6 +17,7 @@ export interface Note {
   summary?: string;
   imageUri?: string;
   audioUri?: string;
+<<<<<<< HEAD
   attachments?: NoteAttachment[];   // ← جديد
   tags: string[];
   isPinned: boolean;
@@ -25,6 +29,14 @@ export interface Note {
   checklistItems?: ChecklistItem[];
   noteColor?: string;
   mood?: 'happy' | 'neutral' | 'sad' | 'excited' | 'anxious';
+=======
+  tags: string[];
+  isPinned: boolean;
+  isArchived: boolean;
+  reminderDate?: string;
+  orderIndex: number;
+  checklistItems?: ChecklistItem[];
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
   createdAt: string;
   updatedAt: string;
 }
@@ -51,8 +63,11 @@ export interface User {
   photoURL?: string;
 }
 
+<<<<<<< HEAD
 export type FilterTab = 'all' | 'pinned' | 'archived' | 'favorites';
 
+=======
+>>>>>>> 79cd34db00cf13329b6a330a8f374533c5d4723d
 export type ViewMode = 'grid' | 'list';
 
 export type SortOption = 'updatedAt' | 'createdAt' | 'title' | 'orderIndex';
