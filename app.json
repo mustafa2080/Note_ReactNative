@@ -1,0 +1,84 @@
+{
+  "expo": {
+    "name": "MemoMaster Pro",
+    "slug": "memomaster-pro",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "memomaster",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.memomaster.pro",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "MemoMaster needs microphone access for voice notes.",
+        "NSPhotoLibraryUsageDescription": "MemoMaster needs photo library access to attach images to notes.",
+        "NSCameraUsageDescription": "MemoMaster needs camera access for OCR and photo notes.",
+        "NSFaceIDUsageDescription": "MemoMaster uses Face ID for secure access."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#5B67F1",
+        "foregroundImage": "./assets/images/adaptive-icon.png"
+      },
+      "edgeToEdgeEnabled": true,
+      "package": "com.memomaster.pro",
+      "permissions": [
+        "RECORD_AUDIO",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "USE_BIOMETRIC",
+        "USE_FINGERPRINT",
+        "RECEIVE_BOOT_COMPLETED",
+        "VIBRATE"
+      ]
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-local-authentication",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "MemoMaster needs access to your photos to attach images to notes.",
+          "cameraPermission": "MemoMaster needs camera access for OCR and photo notes."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "MemoMaster needs microphone access for voice notes."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/icon.png",
+          "color": "#5B67F1",
+          "sounds": []
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#5B67F1",
+          "dark": {
+            "backgroundColor": "#121212"
+          }
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
