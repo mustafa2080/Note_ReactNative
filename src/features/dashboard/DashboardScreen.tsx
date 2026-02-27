@@ -1,12 +1,13 @@
 import React, { useMemo } from 'react';
 import {
-  View, Text, ScrollView, StyleSheet, Dimensions,
+  View, Text, ScrollView, StyleSheet, Dimensions, TouchableOpacity,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { useNotesStore } from '../../store/notesStore';
 import { useTheme } from '../../hooks/useTheme';
+import { useStreak } from '../../hooks/useStreak';
 import { SPACING, FONT_SIZE, FONT_WEIGHT, RADIUS, SHADOW, COLORS } from '../../theme';
 
 const { width } = Dimensions.get('window');
@@ -71,6 +72,69 @@ function ContentTypeRow({ icon, label, count, color, colors }: {
   );
 }
 
+// ─── Streak Widget ────────────────────────────────────────────────────────────
+const MOOD_LABELS: Record<string, { icon: string; color: string }> = {
+  happy:   { icon: '😊', color: '#22C55E' },
+  excited: { icon: '🤩', color: '#FFB547' },
+  neutral: { icon: '😐', color: '#6B7280' },
+  anxious: { icon: '😰', color: '#8B5CF6' },
+  sad:     { icon: '😢', color: '#3B82F6' },
+};
+const DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+const StreakWidget = () => {
+  const { colors } = useTheme();
+  const streak = useStreak();
+  const today = new Date().getDay();
+  const dayLabels = Array.from({ length: 7 }, (_, i) => DOW[(today - 6 + i + 7) % 7]);
+  const topMood = Object.entries(streak.moodStats).sort((a, b) => b[1] - a[1])[0];
+
+  return (
+    <Animated.View entering={FadeInDown.delay(280).springify()} style={[styles.streakCard, { backgroundColor: colors.card }, SHADOW.md]}>
+      <View style={styles.streakTopRow}>
+        <View style={styles.streakMain}>
+          <Text style={[styles.streakNumber, { color: colors.primary }]}>{streak.currentStreak}</Text>
+          <View>
+            <Text style={[styles.streakTitle, { color: colors.textPrimary }]}>day streak 🔥</Text>
+            <Text style={[styles.streakSub, { color: colors.textTertiary }]}>
+              {streak.todayWritten ? 'You wrote today!' : 'Write today to keep it going'}
+            </Text>
+          </View>
+        </View>
+        <View style={styles.streakMeta}>
+          <View style={[styles.metaBadge, { backgroundColor: colors.primary + '18' }]}>
+            <Text style={[styles.metaNum, { color: colors.primary }]}>{streak.longestStreak}</Text>
+            <Text style={[styles.metaLabel, { color: colors.textTertiary }]}>best</Text>
+          </View>
+          <View style={[styles.metaBadge, { backgroundColor: colors.primary + '18' }]}>
+            <Text style={[styles.metaNum, { color: colors.primary }]}>{streak.totalDays}</Text>
+            <Text style={[styles.metaLabel, { color: colors.textTertiary }]}>total days</Text>
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.dotRow}>
+        {streak.last7.map((wrote, i) => (
+          <View key={i} style={styles.dotCol}>
+            <View style={[styles.dot, { backgroundColor: wrote ? colors.primary : colors.border }, i === 6 && wrote && styles.dotToday]} />
+            <Text style={[styles.dotLabel, { color: colors.textTertiary }]}>{dayLabels[i]}</Text>
+          </View>
+        ))}
+      </View>
+
+      {topMood && (
+        <View style={[styles.moodSummary, { backgroundColor: colors.background }]}>
+          <Text style={[styles.moodSummaryLabel, { color: colors.textTertiary }]}>Most frequent mood:</Text>
+          <Text style={styles.moodSummaryEmoji}>{MOOD_LABELS[topMood[0]]?.icon ?? '🙂'}</Text>
+          <Text style={[styles.moodSummaryName, { color: MOOD_LABELS[topMood[0]]?.color ?? colors.primary }]}>
+            {topMood[0]} ({topMood[1]}x)
+          </Text>
+        </View>
+      )}
+    </Animated.View>
+  );
+};
+
 export const DashboardScreen = () => {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
@@ -133,6 +197,9 @@ export const DashboardScreen = () => {
           <StatCard icon="archive" iconColor="#22C55E" label="Archived" value={stats.archived} delay={160} />
           <StatCard icon="calendar" iconColor="#EF4444" label="This Month" value={stats.thisMonth} delay={240} />
         </View>
+
+        {/* Streak & Mood Widget */}
+        <StreakWidget />
 
         {/* Activity Chart */}
         <Animated.View entering={FadeInDown.delay(300).springify()} style={[styles.card, { backgroundColor: colors.card }, SHADOW.md]}>

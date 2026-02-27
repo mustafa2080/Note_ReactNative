@@ -1,20 +1,37 @@
-import React from 'react';
-import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Platform } from 'react-native';
+import { Tabs } from 'expo-router';
+import React from 'react';
+import { Image, Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../src/hooks/useTheme';
+import { useAuthStore } from '../../src/store/authStore';
 import { FONT_SIZE, FONT_WEIGHT } from '../../src/theme';
+
+function ProfileTabIcon({ color, focused }: { color: string; focused: boolean }) {
+  const { user } = useAuthStore();
+  const avatarUrl = user?.user_metadata?.avatar_url;
+
+  if (avatarUrl) {
+    return (
+      <View style={{
+        width: 26, height: 26, borderRadius: 13,
+        borderWidth: focused ? 2 : 1, borderColor: color,
+        overflow: 'hidden',
+      }}>
+        <Image source={{ uri: avatarUrl }} style={{ width: 26, height: 26 }} />
+      </View>
+    );
+  }
+  return <Ionicons name={focused ? 'person' : 'person-outline'} size={24} color={color} />;
+}
 
 export default function TabLayout() {
   const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
 
-  // على Android، insets.bottom بيكون 0 لو gesture nav مش موجود
-  // و ~24-48 لو موجود — بنضيف padding كافي في الحالتين
   const bottomPadding = Platform.OS === 'ios'
-    ? insets.bottom          // iOS بياخد الـ safe area تلقائي
-    : Math.max(insets.bottom, 8);  // Android: على الأقل 8px فوق الـ nav bar
+    ? insets.bottom
+    : Math.max(insets.bottom, 8);
 
   const tabBarHeight = Platform.OS === 'ios'
     ? 50 + insets.bottom
@@ -83,6 +100,17 @@ export default function TabLayout() {
           ),
         }}
       />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: 'Profile',
+          tabBarIcon: ({ color, focused }) => (
+            <ProfileTabIcon color={color} focused={focused} />
+          ),
+        }}
+      />
+      {/* Hidden: not shown in tab bar */}
+      <Tabs.Screen name="explore" options={{ href: null }} />
     </Tabs>
   );
 }

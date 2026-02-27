@@ -37,6 +37,27 @@ export const COLORS = {
     '#5B67F1', '#FFB547', '#22C55E', '#EF4444',
     '#8B5CF6', '#06B6D4', '#F97316', '#EC4899',
   ],
+
+  // Note background color palette
+  noteColors: [
+    { key: 'none', light: 'transparent', dark: 'transparent', label: 'Default' },
+    { key: 'lavender', light: '#EDE9FF', dark: '#2D2545', label: 'Lavender' },
+    { key: 'mint', light: '#D1FAE5', dark: '#1A3A2A', label: 'Mint' },
+    { key: 'peach', light: '#FEE2CC', dark: '#3A2010', label: 'Peach' },
+    { key: 'sky', light: '#DBEAFE', dark: '#1A2D4A', label: 'Sky' },
+    { key: 'rose', light: '#FCE7F3', dark: '#3A1A2D', label: 'Rose' },
+    { key: 'lemon', light: '#FEF9C3', dark: '#3A380A', label: 'Lemon' },
+    { key: 'blush', light: '#FFE4E6', dark: '#3A1A1F', label: 'Blush' },
+  ],
+
+  // Mood icons/colors
+  moodColors: {
+    happy: '#22C55E',
+    excited: '#FFB547',
+    neutral: '#6B7280',
+    anxious: '#8B5CF6',
+    sad: '#3B82F6',
+  },
 } as const;
 
 export const SPACING = {

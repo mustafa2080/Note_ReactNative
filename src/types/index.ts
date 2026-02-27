@@ -1,3 +1,12 @@
+export interface NoteAttachment {
+  id: string;
+  name: string;       // اسم الملف الأصلي مثلاً "report.pdf"
+  uri: string;        // المسار المحلي بعد الـ copy
+  mimeType: string;   // "application/pdf" | "application/msword" | "text/plain" | etc.
+  size: number;       // bytes
+  addedAt: string;    // ISO date
+}
+
 export interface Note {
   id: string;
   title: string;
@@ -5,12 +14,17 @@ export interface Note {
   summary?: string;
   imageUri?: string;
   audioUri?: string;
+  attachments?: NoteAttachment[];   // ← جديد
   tags: string[];
   isPinned: boolean;
   isArchived: boolean;
+  isFavorite?: boolean;
+  isLocked?: boolean;
   reminderDate?: string;
   orderIndex: number;
   checklistItems?: ChecklistItem[];
+  noteColor?: string;
+  mood?: 'happy' | 'neutral' | 'sad' | 'excited' | 'anxious';
   createdAt: string;
   updatedAt: string;
 }
@@ -36,6 +50,8 @@ export interface User {
   displayName?: string;
   photoURL?: string;
 }
+
+export type FilterTab = 'all' | 'pinned' | 'archived' | 'favorites';
 
 export type ViewMode = 'grid' | 'list';
 

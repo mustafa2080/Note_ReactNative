@@ -1,23 +1,27 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
-import {
-  View, FlatList, StyleSheet, TextInput, TouchableOpacity,
-  Text, RefreshControl,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import React, { useCallback, useMemo, useState } from 'react';
+import {
+  FlatList,
+  RefreshControl, ScrollView,
+  StyleSheet,
+  Text,
+  TextInput, TouchableOpacity,
+  View,
+} from 'react-native';
 import Animated, { FadeInDown, Layout } from 'react-native-reanimated';
-import { useNotesStore } from '../../store/notesStore';
-import { useTheme } from '../../hooks/useTheme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NoteCard } from '../../components/cards/NoteCard';
-import { FAB } from '../../components/ui/FAB';
 import { EmptyState } from '../../components/ui/EmptyState';
+import { FAB } from '../../components/ui/FAB';
 import { SkeletonLoader } from '../../components/ui/SkeletonLoader';
+import { useTheme } from '../../hooks/useTheme';
+import { useNotesStore } from '../../store/notesStore';
+import { COLORS, FONT_SIZE, FONT_WEIGHT, RADIUS, SPACING } from '../../theme';
 import { Note } from '../../types';
-import { RADIUS, SPACING, FONT_SIZE, FONT_WEIGHT } from '../../theme';
 import { debounce } from '../../utils';
 
-type FilterTab = 'all' | 'pinned' | 'archived';
+type FilterTab = 'all' | 'pinned' | 'archived' | 'favorites';
 
 export const NotesScreen = () => {
   const router = useRouter();
@@ -32,6 +36,7 @@ export const NotesScreen = () => {
 
   const [searchText, setSearchText] = useState('');
   const [filterTab, setFilterTab] = useState<FilterTab>('all');
+  const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const debouncedSearch = useCallback(debounce(searchNotes, 300), []);
@@ -51,9 +56,18 @@ export const NotesScreen = () => {
     let result = notes;
     if (filterTab === 'pinned') result = result.filter(n => n.isPinned && !n.isArchived);
     else if (filterTab === 'archived') result = result.filter(n => n.isArchived);
+    else if (filterTab === 'favorites') result = result.filter(n => n.isFavorite && !n.isArchived);
     else result = result.filter(n => !n.isArchived);
+    if (selectedTag) result = result.filter(n => n.tags.includes(selectedTag));
     return result;
-  }, [notes, filterTab]);
+  }, [notes, filterTab, selectedTag]);
+
+  // Collect all unique tags from non-archived notes
+  const availableTags = useMemo(() => {
+    const tagSet = new Set<string>();
+    notes.filter(n => !n.isArchived).forEach(n => n.tags.forEach(t => tagSet.add(t)));
+    return Array.from(tagSet).sort();
+  }, [notes]);
 
   const isSelecting = selectedNoteIds.length > 0;
 
@@ -129,18 +143,55 @@ export const NotesScreen = () => {
             </View>
 
             <View style={styles.tabs}>
-              {(['all', 'pinned', 'archived'] as FilterTab[]).map(tab => (
+              {([
+                { key: 'all', label: 'All' },
+                { key: 'pinned', label: '📌 Pinned' },
+                { key: 'favorites', label: '❤️ Favorites' },
+                { key: 'archived', label: '📦 Archived' },
+              ] as { key: FilterTab; label: string }[]).map(({ key, label }) => (
                 <TouchableOpacity
-                  key={tab}
-                  onPress={() => setFilterTab(tab)}
-                  style={[styles.tab, filterTab === tab && { backgroundColor: colors.primary }]}
+                  key={key}
+                  onPress={() => setFilterTab(key)}
+                  style={[styles.tab, filterTab === key && { backgroundColor: colors.primary }]}
                 >
-                  <Text style={[styles.tabText, { color: filterTab === tab ? '#fff' : colors.textSecondary }]}>
-                    {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                  <Text style={[styles.tabText, { color: filterTab === key ? '#fff' : colors.textSecondary }]}>
+                    {label}
                   </Text>
                 </TouchableOpacity>
               ))}
             </View>
+
+            {availableTags.length > 0 && (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={styles.tagChipsScroll}
+                contentContainerStyle={styles.tagChipsContent}
+              >
+                {availableTags.map((tag, i) => {
+                  const isActive = selectedTag === tag;
+                  const chipColor = COLORS.tagColors[i % COLORS.tagColors.length];
+                  return (
+                    <TouchableOpacity
+                      key={tag}
+                      onPress={() => setSelectedTag(isActive ? null : tag)}
+                      style={[
+                        styles.tagChip,
+                        {
+                          backgroundColor: isActive ? chipColor : chipColor + '22',
+                          borderColor: chipColor,
+                          borderWidth: 1,
+                        },
+                      ]}
+                    >
+                      <Text style={[styles.tagChipText, { color: isActive ? '#fff' : chipColor }]}>
+                        #{tag}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+            )}
           </>
         )}
       </View>
@@ -149,9 +200,15 @@ export const NotesScreen = () => {
         <SkeletonLoader />
       ) : filteredNotes.length === 0 ? (
         <EmptyState
-          icon={filterTab === 'archived' ? 'archive-outline' : 'document-text-outline'}
-          title={searchText ? 'No notes found' : filterTab === 'archived' ? 'No archived notes' : filterTab === 'pinned' ? 'No pinned notes' : 'No notes yet'}
-          description={searchText ? 'Try different keywords' : filterTab === 'all' ? 'Tap + to create your first note' : undefined}
+          icon={filterTab === 'archived' ? 'archive-outline' : filterTab === 'favorites' ? 'heart-outline' : 'document-text-outline'}
+          title={
+            searchText ? 'No notes found' :
+              filterTab === 'archived' ? 'No archived notes' :
+                filterTab === 'pinned' ? 'No pinned notes' :
+                  filterTab === 'favorites' ? 'No favorite notes' :
+                    'No notes yet'
+          }
+          description={searchText ? 'Try different keywords' : filterTab === 'all' ? 'Tap + to create your first note' : filterTab === 'favorites' ? 'Swipe right on a note to add to favorites' : undefined}
         />
       ) : (
         <FlatList
@@ -191,6 +248,10 @@ const styles = StyleSheet.create({
   tabs: { flexDirection: 'row', gap: SPACING.xs },
   tab: { paddingHorizontal: SPACING.md, paddingVertical: SPACING.xs, borderRadius: RADIUS.full },
   tabText: { fontSize: FONT_SIZE.sm, fontWeight: FONT_WEIGHT.medium },
+  tagChipsScroll: { marginTop: -SPACING.xs },
+  tagChipsContent: { paddingHorizontal: 2, gap: SPACING.xs, flexDirection: 'row', alignItems: 'center' },
+  tagChip: { paddingHorizontal: SPACING.md, paddingVertical: SPACING.xs - 2, borderRadius: RADIUS.full },
+  tagChipText: { fontSize: FONT_SIZE.sm, fontWeight: FONT_WEIGHT.medium },
   selectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: SPACING.xs },
   selectionCount: { fontSize: FONT_SIZE.base, fontWeight: FONT_WEIGHT.semibold },
   list: { padding: SPACING.xs },
